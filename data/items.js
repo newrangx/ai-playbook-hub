@@ -157,7 +157,7 @@ window.AIHUB_ITEMS = [
     title: 'ui-ux-pro-max-skill', stars: 162484, license: 'MIT',
     summary: '여러 플랫폼의 UI/UX를 설계할 때 쓰는 "디자인 지능" 스킬. AI 코딩 에이전트에 붙여 화면 구조·컴포넌트 판단을 시키는 용도.',
     apply: '새 대시보드·상세페이지 초안을 에이전트에게 맡길 때 기준을 넣는 부품. 내 판단을 대체하는 게 아니라 초안 속도를 올리는 쪽.',
-    area: ['외주·디자인', '업무 시스템']
+    area: ['외주·디자인', '구직·포트폴리오']
   },
   {
     id: 'gh-pptx', type: 'github', tool: 'multi',
@@ -166,7 +166,7 @@ window.AIHUB_ITEMS = [
     title: 'ppt-master', stars: 83953, license: 'MIT',
     summary: '문서나 주제를 넣으면 네이티브 PowerPoint(도형·전환·애니메이션·차트·표)로 만듦. 발표 노트를 음성 내레이션으로 바꾸고, 내 .pptx 템플릿을 그대로 쓸 수 있음.',
     apply: '외주 PPT에서 "내 템플릿을 지키면서 초안만 빠르게"가 가능한지가 핵심. 납품용은 아니고 목차·초안 단계 도구로 검토.',
-    area: ['외주·디자인']
+    area: ['외주·디자인', '구직·포트폴리오']
   },
   {
     id: 'gh-guizang-ppt', type: 'github', tool: 'multi',
@@ -193,7 +193,7 @@ window.AIHUB_ITEMS = [
     title: 'design-extract', stars: 5312, license: 'MIT',
     summary: '웹사이트 하나에서 디자인 시스템을 뽑아 DTCG 토큰, Figma 변수, Tailwind v4, shadcn/ui, iOS·Android·Flutter 코드로 내보냄. CSS 건강 검진·WCAG 점검도 포함.',
     apply: '경쟁사·레퍼런스 사이트의 색·간격 체계를 숫자로 뽑아 비교하는 용도. "레퍼런스는 톤만 참고" 원칙의 근거 자료가 된다.',
-    area: ['외주·디자인']
+    area: ['외주·디자인', '구직·포트폴리오']
   },
   {
     id: 'gh-s2c', type: 'github', tool: 'multi',
@@ -274,7 +274,7 @@ window.AIHUB_ITEMS = [
     title: 'Prompt-Engineering-Guide', stars: 80693, license: 'MIT',
     summary: '프롬프트 엔지니어링·컨텍스트 엔지니어링·RAG·에이전트에 관한 가이드와 논문, 노트북 모음.',
     apply: '지시문이 길어질 때 구조를 잡는 참고서. 매번 쓰는 지시문을 템플릿으로 고정하는 근거.',
-    area: ['업무 시스템']
+    area: ['업무 시스템', '구직·포트폴리오']
   },
   {
     id: 'gh-mcp-servers', type: 'github', tool: 'multi',
