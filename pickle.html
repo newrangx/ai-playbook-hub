@@ -10,7 +10,8 @@
 <style>
   :root{ --accent:#C2410C; --accent-ink:#9A3412; --accent-soft:rgba(194,65,12,.10); }
   html[data-theme="dark"]{ --accent:#FB923C; --accent-ink:#FDBA74; --accent-soft:rgba(251,146,60,.14); }
-  .wrap{max-width:1400px;margin:0 auto;padding:0 24px 90px}
+  .wrap{max-width:1400px;margin:0 auto;padding:0 24px}
+  .page{padding-bottom:96px}
 
   header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
   .top-row{display:flex;align-items:center;gap:14px;height:60px}
@@ -118,7 +119,7 @@
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap page">
   <div class="status">
     <span><b id="n-visible">0</b>건 표시</span>
     <span><b id="n-picked">0</b> 담음</span>
