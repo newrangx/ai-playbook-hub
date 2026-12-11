@@ -23,12 +23,17 @@
   var base = location.origin + location.pathname.replace(/preview\/frame\.html$/, '');
   f.src = /^https?:|^\//.test(src) ? src : base + src + (src.indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now();
   f.title = 'preview';
+  var raw = p.get('raw') === '1';
   f.addEventListener('load', function(){
     try{
       if (key && f.contentWindow){
         var w = f.contentWindow;
-        var s = {}; try { s = JSON.parse(w.localStorage.getItem(key) || '{}') || {}; } catch(e){}
-        s.theme = theme; w.localStorage.setItem(key, JSON.stringify(s));
+        if (raw){
+          w.localStorage.setItem(key, theme);
+        } else {
+          var s = {}; try { s = JSON.parse(w.localStorage.getItem(key) || '{}') || {}; } catch(e){}
+          s.theme = theme; w.localStorage.setItem(key, JSON.stringify(s));
+        }
         if (w.document.documentElement.getAttribute('data-theme') !== theme){ w.location.reload(); return; }
       }
     }catch(e){}
