@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피클 안 · AI 활용법 &amp; GitHub 추천 작업대</title>
+<meta name="description" content="SNS 활용 사례와 GitHub 레포를 한 화면에서 훑고, 담거나 건너뛰는 작업대. 피클 안.">
+<meta name="theme-color" content="#0F1113">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  :root{ --accent:#C2410C; --accent-ink:#9A3412; --accent-soft:rgba(194,65,12,.10); }
+  html[data-theme="dark"]{ --accent:#FB923C; --accent-ink:#FDBA74; --accent-soft:rgba(251,146,60,.14); }
+  .wrap{max-width:1400px;margin:0 auto;padding:0 24px 90px}
+
+  header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+  .top-row{display:flex;align-items:center;gap:14px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;flex:none}
+  .mark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:15px}
+  .brand h1{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+  .brand p{font-size:12px;color:var(--ink-3);font-weight:600}
+  .search{flex:1;min-width:180px;position:relative}
+  .search .input{height:42px;min-height:42px;padding-left:38px;font-size:15px}
+  .search svg{position:absolute;left:12px;top:12px;width:18px;height:18px;stroke:var(--ink-3);fill:none;stroke-width:2}
+  .top-actions{display:flex;align-items:center;gap:6px;flex:none}
+
+  .toolbar{display:flex;align-items:center;gap:8px;padding:10px 0;overflow-x:auto;scrollbar-width:none}
+  .toolbar::-webkit-scrollbar{display:none}
+  .seg{display:flex;gap:4px;background:var(--surface-3);padding:4px;border-radius:12px;flex:none}
+  .seg button{min-height:36px;padding:0 12px;border-radius:9px;font-size:14px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+  .chips{display:flex;gap:8px;padding:0 0 12px;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+
+  .status{display:flex;align-items:center;gap:14px;padding:10px 0 14px;font-size:13.5px;font-weight:700;color:var(--ink-3)}
+  .status b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .bar{flex:1;height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden;min-width:80px;max-width:340px}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s ease}
+  .status .reset{margin-left:auto;color:var(--ink-3);font-weight:700;min-height:32px;padding:0 8px;border-radius:8px}
+  .status .reset:hover{background:var(--surface-3);color:var(--ink)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;
+    box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px;cursor:pointer;position:relative;
+    transition:border-color .14s ease,box-shadow .14s ease,transform .08s ease}
+  .card:hover{border-color:var(--line-strong);box-shadow:var(--shadow)}
+  .card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .card.picked{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .card-top{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--ink-3);min-height:22px}
+  .card-top .sp{flex:1}
+  .card h3{font-size:17.5px;line-height:1.4;font-weight:800;letter-spacing:-.01em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .summary{font-size:15.5px;line-height:1.55;color:var(--ink-2);
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .apply{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 11px}
+  .apply .lb{display:block;font-size:11.5px;font-weight:900;letter-spacing:.02em;color:var(--accent-ink);margin-bottom:3px}
+  .apply p{font-size:14.5px;line-height:1.5;color:var(--ink-2);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-foot{display:flex;gap:8px;margin-top:auto;padding-top:2px}
+  .card-foot .btn{flex:1;min-height:42px;font-size:14.5px}
+  .card .stars{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:800}
+
+  .empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--ink-3);font-size:15.5px;font-weight:600}
+  .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+
+  .keys{position:fixed;right:24px;bottom:24px;display:flex;gap:8px;align-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;
+    color:var(--ink-3);font-weight:700;box-shadow:var(--shadow);z-index:20}
+  .keys span{display:inline-flex;align-items:center;gap:4px}
+
+  .d-title{font-size:20px;font-weight:800;line-height:1.4;letter-spacing:-.01em}
+  .d-sec{margin-top:18px}
+  .d-sec h4{font-size:12.5px;font-weight:900;color:var(--ink-3);letter-spacing:.03em;margin-bottom:6px}
+  .d-sec p{font-size:16px;line-height:1.65;color:var(--ink-2)}
+  .d-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .d-actions{display:flex;gap:10px;margin-top:22px}
+  .d-actions .btn{flex:1;min-height:50px;font-size:15.5px}
+  a.src-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;margin-top:10px;
+    border-radius:12px;border:1px solid var(--line-strong);font-weight:800;font-size:15px;color:var(--ink)}
+  a.src-link:hover{background:var(--surface-3)}
+
+  @media (max-width:1180px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:780px){
+    .wrap{padding:0 14px 80px}
+    .grid{grid-template-columns:1fr;gap:14px}
+    .keys{display:none}
+    .brand p{display:none}
+    .top-row{height:56px;gap:8px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">피</div>
+        <div>
+          <h1>AI 활용법 · GitHub 작업대</h1>
+          <p>피클 안 — 훑고, 담고, 버린다</p>
+        </div>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" id="q" type="search" placeholder="검색 — 피클, PPT, 별 수, 라이선스   ( / )" aria-label="검색">
+      </div>
+      <div class="top-actions">
+        <button class="btn icon-btn ghost" data-theme-toggle aria-label="다크 모드로 전환">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="toolbar" role="group" aria-label="소스 필터">
+      <div class="seg" id="seg"></div>
+      <button class="chip" id="sortBtn" aria-pressed="false" title="별 수 높은 순으로 정렬">별 수 순</button>
+      <button class="chip" id="pickedOnly" aria-pressed="false">담은 것만</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="적용 분야 필터"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="status">
+    <span><b id="n-visible">0</b>건 표시</span>
+    <span><b id="n-picked">0</b> 담음</span>
+    <span><b id="n-skipped">0</b> 건너뜀</span>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <button class="reset" id="reset">초기화</button>
+  </div>
+  <main class="grid" id="grid" aria-live="polite"></main>
+</div>
+
+<div class="keys" aria-hidden="true">
+  <span><kbd>J</kbd><kbd>K</kbd> 이동</span>
+  <span><kbd>Enter</kbd> 열기</span>
+  <span><kbd>S</kbd> 담기</span>
+  <span><kbd>X</kbd> 건너뛰기</span>
+</div>
+
+<div class="backdrop"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-label="항목 상세">
+  <div class="drawer-grip"><span></span></div>
+  <div class="drawer-head">
+    <div style="flex:1">
+      <div class="meta-line" id="d-meta"></div>
+    </div>
+    <button class="btn icon-btn ghost" data-drawer-close aria-label="닫기 (밀어서 닫기)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+</aside>
+<div class="toast" role="status"></div>
+
+<script src="data/items.js"></script>
+<script>window.PAGE_KEY = 'pickle';</script>
+<script src="assets/core.js"></script>
+<script>
+(function(){
+  var A = window.AIHUB;
+  var grid = document.getElementById('grid');
+  var q = document.getElementById('q');
+  var seg = document.getElementById('seg');
+  var chips = document.getElementById('chips');
+  var sortBtn = document.getElementById('sortBtn');
+  var pickedOnly = document.getElementById('pickedOnly');
+  var focusIdx = -1;
+
+  A.initTheme();
+  A.initDrawer();
+  document.querySelectorAll('[data-theme-toggle]').forEach(function(b){ b.addEventListener('click', A.toggleTheme); });
+
+  var counts = A.counts();
+  seg.innerHTML = Object.keys(A.TYPES).map(function(k){
+    var n = k === 'all' ? counts.all : (counts[k] || 0);
+    return '<button type="button" data-type="' + k + '" aria-pressed="' + (k === 'all') + '">' + A.TYPES[k] + ' <span class="n">' + n + '</span></button>';
+  }).join('');
+  chips.innerHTML = ['all'].concat(A.AREAS).map(function(a){
+    return '<button class="chip" type="button" data-area="' + a + '" aria-pressed="' + (a === 'all') + '">' + (a === 'all' ? '분야 전체' : a) + '</button>';
+  }).join('');
+
+  function srcLabel(it){
+    if (it.type === 'github') return it.source + ' · ' + it.title;
+    return it.source;
+  }
+  function cardHTML(it){
+    var picked = A.isPicked(it.id);
+    var right = it.type === 'github'
+      ? '<span class="stars">★ ' + A.fmtStars(it.stars) + '</span>'
+      : '<span class="tag ' + (it.type === 'sns' ? 'tag-accent' : 'tag-line') + '">' + (it.type === 'sns' ? 'SNS' : '블로그') + '</span>';
+    return '<article class="card item' + (picked ? ' picked' : '') + '" data-id="' + it.id + '" tabindex="-1" aria-label="' + A.esc(it.title) + '">'
+      + '<div class="card-top"><span>' + A.esc(srcLabel(it)) + '</span><span class="sp"></span>' + right + '</div>'
+      + '<h3>' + A.esc(it.title) + '</h3>'
+      + '<p class="summary">' + A.esc(it.summary) + '</p>'
+      + '<div class="apply"><span class="lb">한성 님 적용</span><p>' + A.esc(it.apply) + '</p></div>'
+      + '<div class="card-foot">'
+      +   '<button class="btn btn-ghost" data-skip="' + it.id + '">건너뛰기</button>'
+      +   '<button class="btn ' + (picked ? 'btn-soft' : 'btn-accent') + '" data-pick="' + it.id + '">' + (picked ? '담음 ✓' : '담기') + '</button>'
+      + '</div></article>';
+  }
+
+  function render(){
+    var s = A.state();
+    seg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.type === s.type)); });
+    chips.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.area === s.area)); });
+    sortBtn.setAttribute('aria-pressed', String(s.sort === 'stars'));
+    pickedOnly.setAttribute('aria-pressed', String(!!s.pickedOnly));
+
+    var list = A.visible();
+    if (s.pickedOnly) list = window.AIHUB_ITEMS.filter(function(it){ return A.isPicked(it.id) && A.matches(it); });
+    grid.innerHTML = list.length ? list.map(cardHTML).join('')
+      : '<div class="empty"><b>조건에 맞는 항목이 없습니다</b>검색어나 필터를 줄여 보세요. 건너뛴 항목은 초기화로 되돌립니다.</div>';
+
+    document.getElementById('n-visible').textContent = list.length;
+    document.getElementById('n-picked').textContent = s.picked.length;
+    document.getElementById('n-skipped').textContent = s.skipped.length;
+    document.getElementById('bar').style.width = Math.round(s.picked.length / window.AIHUB_ITEMS.length * 100) + '%';
+    if (focusIdx >= list.length) focusIdx = list.length - 1;
+  }
+
+  function detail(it){
+    var stats = '';
+    if (it.type === 'github'){
+      stats = '<div class="d-stats">'
+        + '<span class="tag tag-accent">★ ' + A.fmtStars(it.stars) + '</span>'
+        + '<span class="tag">' + A.esc(it.license || '라이선스 미확인') + '</span>'
+        + '<span class="tag tag-line">최근 푸시 ' + A.esc(it.date || '-') + '</span>'
+        + '</div>';
+    } else {
+      stats = '<div class="d-stats"><span class="tag tag-line">' + A.esc(it.date || '날짜 미표기') + '</span>'
+        + it.area.map(function(a){ return '<span class="tag">' + A.esc(a) + '</span>'; }).join('') + '</div>';
+    }
+    var picked = A.isPicked(it.id);
+    document.getElementById('d-meta').innerHTML = '<span>' + A.esc(it.source) + '</span><span class="dot"></span><span>' + A.esc(A.typeLabel(it.type)) + '</span>';
+    var html =
+      '<h3 class="d-title">' + A.esc(it.title) + '</h3>' + stats
+      + '<div class="d-sec"><h4>내용</h4><p>' + A.esc(it.summary) + '</p></div>'
+      + '<div class="d-sec"><h4>한성 님 적용 포인트</h4><p>' + A.esc(it.apply) + '</p></div>'
+      + '<div class="d-sec"><h4>적용 분야</h4><p>' + it.area.map(A.esc).join(' · ') + '</p></div>'
+      + '<a class="src-link" href="' + A.esc(it.url) + '" target="_blank" rel="noopener">원문 바로가기 ↗</a>'
+      + '<div class="d-actions">'
+      + '<button class="btn btn-ghost" data-d-skip="' + it.id + '">건너뛰기</button>'
+      + '<button class="btn ' + (picked ? 'btn-soft' : 'btn-accent') + '" data-d-pick="' + it.id + '">' + (picked ? '담음 ✓' : '담기') + '</button>'
+      + '</div>';
+    A.openDrawer(html);
+    var p2 = document.querySelector('[data-d-pick]'), s2 = document.querySelector('[data-d-skip]');
+    if (p2) p2.addEventListener('click', function(){ A.pick(it.id); A.closeDrawer(); A.toast('담았습니다', '되돌리기', function(){ A.pick(it.id); }); });
+    if (s2) s2.addEventListener('click', function(){ A.skip(it.id); A.closeDrawer(); A.toast('건너뜀', '되돌리기', function(){ A.unskip(it.id); }); });
+  }
+
+  grid.addEventListener('click', function(e){
+    var pick = e.target.closest('[data-pick]');
+    var skip = e.target.closest('[data-skip]');
+    if (pick){
+      var on = A.pick(pick.dataset.pick);
+      A.toast(on ? '담았습니다' : '담기를 취소했습니다', on ? '되돌리기' : null, on ? function(){ A.pick(pick.dataset.pick); } : null);
+      return;
+    }
+    if (skip){
+      A.skip(skip.dataset.skip);
+      A.toast('건너뜀 — 목록에서 숨깁니다', '되돌리기', function(){ A.unskip(skip.dataset.skip); });
+      return;
+    }
+    var card = e.target.closest('.card');
+    if (card){ var it = A.byId(card.dataset.id); if (it) detail(it); }
+  });
+
+  seg.addEventListener('click', function(e){ var b = e.target.closest('[data-type]'); if (b) A.set({ type: b.dataset.type }); });
+  chips.addEventListener('click', function(e){ var b = e.target.closest('[data-area]'); if (b) A.set({ area: b.dataset.area }); });
+  sortBtn.addEventListener('click', function(){ A.set({ sort: A.state().sort === 'stars' ? 'default' : 'stars' }); });
+  pickedOnly.addEventListener('click', function(){ A.set({ pickedOnly: !A.state().pickedOnly }); });
+  document.getElementById('reset').addEventListener('click', function(){
+    if (A.state().picked.length || A.state().skipped.length){
+      A.reset(); A.toast('담기·건너뛰기 기록을 지웠습니다');
+    }
+  });
+  q.addEventListener('input', function(){ A.set({ q: q.value }, { silent: true }); render(); });
+
+  document.addEventListener('keydown', function(e){
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (e.key === '/' && !typing){ e.preventDefault(); q.focus(); return; }
+    if (typing || document.querySelector('.drawer.open')) return;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+    if (e.key === 'j' || e.key === 'k'){
+      e.preventDefault();
+      focusIdx = e.key === 'j' ? Math.min(cards.length - 1, focusIdx + 1) : Math.max(0, focusIdx - 1);
+      if (cards[focusIdx]){ cards[focusIdx].focus(); cards[focusIdx].scrollIntoView({ block:'nearest' }); }
+    }
+    if (e.key === 's' || e.key === 'x' || e.key === 'Enter'){
+      var cur = document.activeElement.closest && document.activeElement.closest('.card');
+      if (!cur) return;
+      e.preventDefault();
+      var id = cur.dataset.id;
+      if (e.key === 'Enter'){ detail(A.byId(id)); }
+      else if (e.key === 's'){ A.pick(id); }
+      else { A.skip(id); A.toast('건너뜀', '되돌리기', function(){ A.unskip(id); }); }
+    }
+  });
+
+  A.subscribe(render);
+  render();
+})();
+</script>
+</body>
+</html>

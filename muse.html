@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뮤즈 안 · AI 활용법 &amp; GitHub 추천 보드</title>
+<meta name="description" content="무엇에 쓸 건지부터 고르고, 담은 항목을 나란히 비교하는 AI 활용법·GitHub 추천 보드. 뮤즈 안.">
+<meta name="theme-color" content="#0F766E">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  :root{ --accent:#0F766E; --accent-ink:#0B5F58; --accent-soft:rgba(15,118,110,.09); }
+  html[data-theme="dark"]{ --accent:#2DD4BF; --accent-ink:#5EEAD4; --accent-soft:rgba(45,212,191,.13); }
+  .wrap{max-width:1340px;margin:0 auto;padding:0 28px 130px}
+
+  .hero{padding:40px 0 26px}
+  .hero h1{font-size:32px;line-height:1.28;font-weight:800;letter-spacing:-.03em}
+  .hero p{margin-top:10px;font-size:16.5px;color:var(--ink-2);max-width:620px}
+  .hero .tools{display:flex;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}
+  .hero .search{position:relative;flex:1;min-width:260px}
+  .hero .input{height:52px;min-height:52px;padding-left:44px;border-radius:14px;font-size:16px}
+  .hero .search svg{position:absolute;left:15px;top:16px;width:20px;height:20px;stroke:var(--ink-3);fill:none;stroke-width:2}
+  .hero .icon-btn{border-color:var(--line)}
+
+  .ask{margin-top:16px}
+  .ask .q{font-size:13.5px;font-weight:800;color:var(--ink-3);margin-bottom:10px}
+  .areas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .area-btn{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;
+    text-align:left;display:flex;flex-direction:column;gap:4px;min-height:86px;transition:border-color .14s,background .14s}
+  .area-btn:hover{border-color:var(--accent);background:var(--surface-2)}
+  .area-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  html[data-theme="dark"] .area-btn[aria-pressed="true"]{color:#06241F}
+  .area-btn b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .area-btn span{font-size:12.5px;font-weight:700;opacity:.62}
+
+  .sug{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .sug button{min-height:36px;padding:0 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);
+    font-size:13.5px;font-weight:700;border:0}
+  .sug button:hover{filter:brightness(.97)}
+
+  .listhead{display:flex;align-items:baseline;gap:10px;margin:34px 0 14px}
+  .listhead h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .listhead span{font-size:13.5px;font-weight:700;color:var(--ink-3)}
+  .listhead .sp{flex:1}
+  .listhead select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;padding:0 10px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;
+    display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:border-color .16s,transform .12s,box-shadow .16s}
+  .card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+  .card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .card.picked{border-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--surface) 62%)}
+  .card .kind{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink-3);letter-spacing:.02em}
+  .card .kind .sp{flex:1}
+  .card .kind .star{color:var(--accent-ink);font-variant-numeric:tabular-nums;font-size:13.5px}
+  .card h3{font-size:19px;line-height:1.36;font-weight:800;letter-spacing:-.02em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .summary{font-size:15.5px;line-height:1.6;color:var(--ink-2);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .apply{border-left:0;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+  .card .apply b{display:block;font-size:11.5px;font-weight:900;letter-spacing:.03em;color:var(--accent-ink);margin-bottom:2px}
+  .card .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .card .acts{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px}
+  .card .acts .btn{flex:1;min-height:46px}
+  .card .acts .skip{min-height:44px;padding:0 10px;font-size:14px;color:var(--ink-3);font-weight:700}
+  .card .acts .skip:hover{color:var(--ink)}
+
+  .empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--ink-3);font-weight:600}
+  .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+
+  .tray{position:fixed;left:50%;transform:translate(-50%,140%);bottom:22px;z-index:35;
+    display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);
+    padding:10px 12px 10px 20px;border-radius:18px;box-shadow:var(--shadow);transition:transform .26s cubic-bezier(.22,.7,.25,1);
+    min-width:min(560px,92vw)}
+  .tray.show{transform:translate(-50%,0)}
+  .tray .txt{font-size:14.5px;font-weight:700}
+  .tray .txt b{font-variant-numeric:tabular-nums}
+  .tray .sp{flex:1}
+  .tray .btn{min-height:44px;background:transparent;border-color:rgba(255,255,255,.28);color:inherit}
+  .tray .btn-accent{background:var(--accent);border-color:transparent;color:#fff}
+
+  .sheet-body .cmp{display:grid;grid-template-columns:150px 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
+  .sheet-body .cmp > div{padding:11px 13px;border-bottom:1px solid var(--line);font-size:14.5px}
+  .sheet-body .cmp .k{background:var(--surface-2);font-weight:800;color:var(--ink-2);font-size:13px}
+  .sheet-body .cmp .v{color:var(--ink-2)}
+  .sheet-body h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .sheet-body h4{margin-top:22px;font-size:12.5px;font-weight:900;letter-spacing:.05em;color:var(--ink-3)}
+  .sheet-body p{font-size:15.5px;line-height:1.65;color:var(--ink-2);margin-top:6px}
+  .sheet-body ul{margin:8px 0 0;padding-left:18px;color:var(--ink-2);font-size:15px;line-height:1.7}
+  a.src-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;margin-top:14px;
+    border-radius:12px;border:1px solid var(--line-strong);font-weight:800;font-size:15px}
+  a.src-link:hover{background:var(--surface-3)}
+  .d-actions{display:flex;gap:10px;margin-top:22px}
+  .d-actions .btn{flex:1;min-height:50px}
+
+  @media (max-width:1180px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .areas{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:780px){
+    .wrap{padding:0 16px 130px}
+    .hero h1{font-size:25px}
+    .grid{grid-template-columns:1fr;gap:14px}
+    .areas{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tray{min-width:94vw;padding-left:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>무엇에 쓸 건가요?</h1>
+    <p>분야를 먼저 고르면 그 일에 붙는 것만 남깁니다. 담아 두면 아래에서 나란히 비교할 수 있습니다.</p>
+    <div class="tools">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" id="q" type="search" placeholder="찾는 것 — 숏폼, PPT, 자동화, 별 수" aria-label="검색">
+      </div>
+      <button class="btn icon-btn ghost" data-theme-toggle aria-label="다크 모드로 전환">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+      </button>
+    </div>
+    <div class="ask">
+      <div class="q">적용 분야</div>
+      <div class="areas" id="areas"></div>
+    </div>
+    <div class="sug" id="sug"></div>
+  </div>
+
+  <div class="listhead">
+    <h2 id="headTitle">전체</h2>
+    <span id="headCount"></span>
+    <span class="sp"></span>
+    <select id="sort" aria-label="정렬">
+      <option value="default">기본</option>
+      <option value="stars">별 수 높은 순</option>
+      <option value="date">최근 날짜 순</option>
+    </select>
+  </div>
+  <main class="grid" id="grid"></main>
+</div>
+
+<div class="tray" id="tray">
+  <span class="txt"><b id="trayN">0</b>개 담음</span>
+  <span class="sp"></span>
+  <button class="btn" id="trayClear">비우기</button>
+  <button class="btn btn-accent" id="trayCmp">나란히 비교</button>
+</div>
+
+<div class="backdrop"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-label="항목 상세">
+  <div class="drawer-grip"><span></span></div>
+  <div class="drawer-head">
+    <div style="flex:1"><div class="meta-line" id="d-meta"></div></div>
+    <button class="btn icon-btn ghost" data-drawer-close aria-label="닫기 (밀어서 닫기)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+</aside>
+<div class="toast" role="status"></div>
+
+<script src="data/items.js"></script>
+<script>window.PAGE_KEY = 'muse';</script>
+<script src="assets/core.js"></script>
+<script>
+(function(){
+  var A = window.AIHUB;
+  var grid = document.getElementById('grid');
+  var q = document.getElementById('q');
+  var areas = document.getElementById('areas');
+  var sortSel = document.getElementById('sort');
+  var tray = document.getElementById('tray');
+
+  A.initTheme(); A.initDrawer();
+  document.querySelectorAll('[data-theme-toggle]').forEach(function(b){ b.addEventListener('click', A.toggleTheme); });
+
+  var areaCount = {};
+  window.AIHUB_ITEMS.forEach(function(it){ it.area.forEach(function(a){ areaCount[a] = (areaCount[a]||0)+1; }); });
+  areas.innerHTML = ['all'].concat(A.AREAS).map(function(a){
+    var n = a === 'all' ? window.AIHUB_ITEMS.length : areaCount[a] || 0;
+    return '<button class="area-btn" data-area="' + a + '" aria-pressed="' + (a === 'all') + '"><b>' + (a === 'all' ? '전체 보기' : a) + '</b><span>' + n + '건</span></button>';
+  }).join('');
+
+  var sugs = ['피클 한도', '숏폼', 'PT', 'PPT', '자동화', 'MIT', '무료'];
+  document.getElementById('sug').innerHTML = sugs.map(function(s){ return '<button type="button" data-sug="' + s + '">' + s + '</button>'; }).join('');
+
+  function card(it){
+    var picked = A.isPicked(it.id);
+    var star = it.type === 'github' ? '<span class="star">★ ' + A.fmtStars(it.stars) + '</span>' : '<span>' + (it.type === 'sns' ? 'SNS' : '블로그') + '</span>';
+    return '<article class="card' + (picked ? ' picked' : '') + '" data-id="' + it.id + '" tabindex="0" aria-label="' + A.esc(it.title) + '">'
+      + '<div class="kind"><span>' + A.esc(it.source) + '</span><span class="sp"></span>' + star + '</div>'
+      + '<h3>' + A.esc(it.title) + '</h3>'
+      + '<p class="summary">' + A.esc(it.summary) + '</p>'
+      + '<div class="apply"><b>한성 님 적용</b>' + A.esc(it.apply) + '</div>'
+      + '<div class="tags">' + it.area.map(function(a){ return '<span class="tag tag-line">' + A.esc(a) + '</span>'; }).join('') + '</div>'
+      + '<div class="acts">'
+      +   '<button class="btn btn-ghost skip" data-skip="' + it.id + '" aria-label="건너뛰기">건너뛰기</button>'
+      +   '<button class="btn ' + (picked ? 'btn-soft' : 'btn-accent') + '" data-pick="' + it.id + '">' + (picked ? '담음 ✓' : '담기') + '</button>'
+      + '</div></article>';
+  }
+
+  function render(){
+    var s = A.state();
+    areas.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.area === s.area)); });
+    sortSel.value = s.sort || 'default';
+    var list = A.visible();
+    if (s.sort === 'stars') list = list.slice().sort(function(a,b){ return (b.stars||0)-(a.stars||0); });
+    if (s.sort === 'date') list = list.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+    grid.innerHTML = list.length ? list.map(card).join('')
+      : '<div class="empty"><b>여기엔 아직 없습니다</b>다른 분야를 고르거나 검색어를 지워 보세요.</div>';
+    document.getElementById('headTitle').textContent = s.area === 'all' ? '전체' : s.area;
+    document.getElementById('headCount').textContent = list.length + '건';
+    document.getElementById('trayN').textContent = s.picked.length;
+    tray.classList.toggle('show', s.picked.length > 0);
+  }
+
+  function detail(it){
+    var picked = A.isPicked(it.id);
+    var stats = it.type === 'github'
+      ? '<ul><li>별 수 ★ ' + A.fmtStars(it.stars) + '</li><li>라이선스 ' + A.esc(it.license || '미확인') + '</li><li>최근 푸시 ' + A.esc(it.date || '-') + '</li></ul>'
+      : '<ul><li>날짜 ' + A.esc(it.date || '미표기') + '</li><li>분류 ' + A.esc(A.typeLabel(it.type)) + '</li></ul>';
+    document.getElementById('d-meta').innerHTML = '<span>' + A.esc(it.source) + '</span><span class="dot"></span><span>' + A.esc(A.typeLabel(it.type)) + '</span>';
+    A.openDrawer(
+      '<h3>' + A.esc(it.title) + '</h3>'
+      + '<h4>내용</h4><p>' + A.esc(it.summary) + '</p>'
+      + '<h4>한성 님 적용 포인트</h4><p>' + A.esc(it.apply) + '</p>'
+      + '<h4>확인된 정보</h4>' + stats
+      + '<h4>적용 분야</h4><p>' + it.area.map(A.esc).join(' · ') + '</p>'
+      + '<a class="src-link" href="' + A.esc(it.url) + '" target="_blank" rel="noopener">원문 바로가기 ↗</a>'
+      + '<div class="d-actions"><button class="btn btn-ghost" data-d-skip="' + it.id + '">건너뛰기</button>'
+      + '<button class="btn ' + (picked ? 'btn-soft' : 'btn-accent') + '" data-d-pick="' + it.id + '">' + (picked ? '담음 ✓' : '담기') + '</button></div>'
+    );
+    var p = document.querySelector('[data-d-pick]'), sk = document.querySelector('[data-d-skip]');
+    if (p) p.addEventListener('click', function(){ A.pick(it.id); A.closeDrawer(); });
+    if (sk) sk.addEventListener('click', function(){ A.skip(it.id); A.closeDrawer(); A.toast('건너뛰었습니다', '되돌리기', function(){ A.unskip(it.id); }); });
+  }
+
+  grid.addEventListener('click', function(e){
+    var pick = e.target.closest('[data-pick]'), skip = e.target.closest('[data-skip]');
+    if (pick){ var on = A.pick(pick.dataset.pick); A.toast(on ? '담았습니다 — 아래에서 비교할 수 있습니다' : '담기 취소', null); return; }
+    if (skip){ A.skip(skip.dataset.skip); A.toast('건너뛰었습니다', '되돌리기', function(){ A.unskip(skip.dataset.skip); }); return; }
+    var c = e.target.closest('.card');
+    if (c) detail(A.byId(c.dataset.id));
+  });
+  grid.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ var c = e.target.closest('.card'); if (c){ e.preventDefault(); detail(A.byId(c.dataset.id)); } }
+  });
+  areas.addEventListener('click', function(e){ var b = e.target.closest('[data-area]'); if (b) A.set({ area: b.dataset.area }); });
+  document.getElementById('sug').addEventListener('click', function(e){
+    var b = e.target.closest('[data-sug]'); if (!b) return;
+    q.value = b.dataset.sug; A.set({ q: b.dataset.sug }, { silent:true }); render();
+  });
+  sortSel.addEventListener('change', function(){ A.set({ sort: sortSel.value }); });
+  q.addEventListener('input', function(){ A.set({ q: q.value }, { silent:true }); render(); });
+  document.getElementById('trayClear').addEventListener('click', function(){ A.set({ picked: [] }); });
+  document.getElementById('trayCmp').addEventListener('click', function(){
+    var picked = A.state().picked.map(A.byId).filter(Boolean).slice(0, 3);
+    if (!picked.length) return;
+    var head = '<tr><td class="k">항목</td>' + picked.map(function(it){ return '<td class="k" style="background:transparent;color:var(--ink)">' + A.esc(it.title) + '</td>'; }).join('') + '</tr>';
+    var rows = [
+      ['출처', function(it){ return A.esc(it.source); }],
+      ['별 수', function(it){ return it.stars ? '★ ' + A.fmtStars(it.stars) : '해당 없음'; }],
+      ['라이선스', function(it){ return it.type === 'github' ? A.esc(it.license || '미확인') : '해당 없음'; }],
+      ['최근 날짜', function(it){ return A.esc(it.date || '미표기'); }],
+      ['적용 분야', function(it){ return it.area.map(A.esc).join(' · '); }],
+      ['판단', function(it){ return A.esc(it.apply); }]
+    ];
+    var body = rows.map(function(r){
+      return '<tr><td class="k">' + r[0] + '</td>' + picked.map(function(it){ return '<td class="v">' + r[1](it) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    document.getElementById('d-meta').innerHTML = '<span>담은 ' + picked.length + '개 비교</span><span class="dot"></span><span>최대 3개</span>';
+    A.openDrawer('<div class="sheet-body"><h3>나란히 비교</h3><p>담은 항목 중 앞의 3개입니다. 별 수보다 라이선스와 최근 날짜를 먼저 봅니다.</p>'
+      + '<table class="cmp" style="grid-template-columns:none">' + head + body + '</table>'
+      + '<h4>비교 후 할 일</h4><ul><li>남길 것 1~2개만 남기고 나머지는 건너뛰기</li><li>원문을 열어 설치 조건·한도 확인</li></ul></div>');
+  });
+
+  A.subscribe(render); render();
+})();
+</script>
+</body>
+</html>
