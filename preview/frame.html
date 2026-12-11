@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>1440 검수 프레임</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html,body{margin:0;padding:0;background:#fff}
+  iframe{display:block;width:1440px;height:900px;border:0;background:#fff}
+</style>
+</head>
+<body>
+<!-- 검수용: 1440×900 고정 프레임에서 3안을 확인한다.
+     preview/frame.html?src=gemini.html&theme=dark&key=aihub-gemini-v1 -->
+<script>
+(function(){
+  var p = new URLSearchParams(location.search);
+  var src = p.get('src') || 'index.html';
+  var theme = p.get('theme') || 'light';
+  var key = p.get('key') || '';
+  var f = document.createElement('iframe');
+  f.width = 1440; f.height = 900; f.src = src; f.title = 'preview';
+  f.addEventListener('load', function(){
+    try{
+      if (key && f.contentWindow){
+        var w = f.contentWindow;
+        var s = {}; try { s = JSON.parse(w.localStorage.getItem(key) || '{}') || {}; } catch(e){}
+        s.theme = theme; w.localStorage.setItem(key, JSON.stringify(s));
+        if (w.document.documentElement.getAttribute('data-theme') !== theme){ w.location.reload(); return; }
+      }
+    }catch(e){}
+    document.title = 'ready · 1440';
+  });
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
