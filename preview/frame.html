@@ -21,7 +21,7 @@
   var f = document.createElement('iframe');
   f.width = 1440; f.height = 900;
   var base = location.origin + location.pathname.replace(/preview\/frame\.html$/, '');
-  f.src = /^https?:|^\//.test(src) ? src : base + src;
+  f.src = /^https?:|^\//.test(src) ? src : base + src + (src.indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now();
   f.title = 'preview';
   f.addEventListener('load', function(){
     try{
