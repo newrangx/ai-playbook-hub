@@ -36,7 +36,8 @@
   .status b{color:var(--ink);font-variant-numeric:tabular-nums}
   .bar{flex:1;height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden;min-width:80px;max-width:340px}
   .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s ease}
-  .status .reset{margin-left:auto;color:var(--ink-3);font-weight:700;min-height:32px;padding:0 8px;border-radius:8px}
+  .status .hint{margin-left:auto;color:var(--ink-3);font-size:12.5px;font-weight:700;white-space:nowrap}
+  .status .reset{margin-left:0;color:var(--ink-3);font-weight:700;min-height:32px;padding:0 8px;border-radius:8px}
   .status .reset:hover{background:var(--surface-3);color:var(--ink)}
 
   .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
@@ -126,15 +127,9 @@
     <span><b id="n-skipped">0</b> 건너뜀</span>
     <div class="bar" aria-hidden="true"><i id="bar"></i></div>
     <button class="reset" id="reset">초기화</button>
+    <span class="hint">J/K 이동 · Enter 열기 · S 담기 · X 건너뛰기</span>
   </div>
   <main class="grid" id="grid" aria-live="polite"></main>
-</div>
-
-<div class="keys" aria-hidden="true">
-  <span><kbd>J</kbd><kbd>K</kbd> 이동</span>
-  <span><kbd>Enter</kbd> 열기</span>
-  <span><kbd>S</kbd> 담기</span>
-  <span><kbd>X</kbd> 건너뛰기</span>
 </div>
 
 <div class="backdrop"></div>
