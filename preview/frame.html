@@ -19,7 +19,10 @@
   var theme = p.get('theme') || 'light';
   var key = p.get('key') || '';
   var f = document.createElement('iframe');
-  f.width = 1440; f.height = 900; f.src = src; f.title = 'preview';
+  f.width = 1440; f.height = 900;
+  var base = location.href.replace(/[^/]*$/, '../');
+  f.src = /^https?:|^\//.test(src) ? src : base + src;
+  f.title = 'preview';
   f.addEventListener('load', function(){
     try{
       if (key && f.contentWindow){
