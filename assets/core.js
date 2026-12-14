@@ -28,7 +28,7 @@ window.AIHUB = (function(){
   }
   function initTheme(){
     var sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(state.theme || (sys ? 'dark' : 'light'));
+    applyTheme(state.theme === 'dark' ? 'dark' : 'light');
   }
   function toggleTheme(){
     state.theme = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
