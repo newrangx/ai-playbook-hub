@@ -1,23 +1,29 @@
 /* AI 활용법 & GitHub 추천 — 공통 토큰·기본 요소 (3안 공용) */
 :root{
-  --bg:#F4F6F8; --surface:#FFFFFF; --surface-2:#F7F9FA; --surface-3:#EEF1F4;
-  --ink:#16181D; --ink-2:#4A5361; --ink-3:#7C8695;
-  --line:#E3E7EB; --line-strong:#CFD7DE;
-  --accent:#2563EB; --accent-ink:#1D4ED8; --accent-soft:#EFF4FF;
-  --warn:#B42318; --warn-soft:rgba(180,35,24,.10);
-  --ok:#0E7A4F; --ok-soft:rgba(14,122,79,.10);
+  /* 무채색·저채도 — 장문 읽기용. 채움은 딥 슬레이트, 글자는 슬레이트, 바탕은 뉴트럴 그레이 */
+  --bg:#F5F6F7; --surface:#FFFFFF; --surface-2:#F7F8FA; --surface-3:#EFF1F3;
+  --ink:#18181B; --ink-2:#464B52; --ink-3:#757C85;
+  --line:#E4E5E8; --line-strong:#D2D5DA;
+  --accent:#1E293B; --accent-ink:#FFFFFF; --accent-text:#334155; --accent-soft:#F1F5F9;
+  --active:#1E293B; --active-ink:#FFFFFF; --active-line:#1E293B;
+  --ring:rgba(30,41,59,.15); --sel:rgba(30,41,59,.13);
+  --warn:#8A4B2F; --warn-soft:rgba(138,75,47,.09);
+  --ok:#3C6350; --ok-soft:rgba(60,99,80,.09);
   --shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 26px rgba(16,24,40,.06);
   --shadow-sm:0 1px 2px rgba(16,24,40,.06);
   --r-lg:18px; --r-md:14px; --r-sm:10px;
   --body:16px;
 }
 html[data-theme="dark"]{
-  --bg:#0F1113; --surface:#17191C; --surface-2:#1C1F23; --surface-3:#25292E;
-  --ink:#F1F3F5; --ink-2:#B4BCC6; --ink-3:#8A929D;
-  --line:#2A2E34; --line-strong:#3A3F46;
-  --accent:#6EA8FE; --accent-ink:#9CC4FF; --accent-soft:rgba(110,168,254,.14);
-  --warn:#FF9B9B; --warn-soft:rgba(255,107,107,.14);
-  --ok:#5EEAD4; --ok-soft:rgba(94,234,212,.12);
+  /* 어두운 바탕에서 눈이 시리지 않게 — 강조는 오프화이트/소프트 그레이 */
+  --bg:#0E1013; --surface:#16181B; --surface-2:#1B1E22; --surface-3:#24272C;
+  --ink:#E2E8F0; --ink-2:#A9B2BD; --ink-3:#838C97;
+  --line:#2A2D32; --line-strong:#3A3E45;
+  --accent:#CBD5E1; --accent-ink:#111418; --accent-text:#94A3B8; --accent-soft:#22262B;
+  --active:#30353D; --active-ink:#E9EDF3; --active-line:#4A5159;
+  --ring:rgba(226,232,240,.18); --sel:rgba(226,232,240,.22);
+  --warn:#D6A48B; --warn-soft:rgba(214,164,139,.12);
+  --ok:#9FC5B2; --ok-soft:rgba(159,197,178,.12);
   --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 34px rgba(0,0,0,.34);
   --shadow-sm:0 1px 2px rgba(0,0,0,.4);
 }
@@ -32,7 +38,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 h1,h2,h3,h4,p{margin:0}
 img{max-width:100%;display:block}
-::selection{background:var(--accent-soft)}
+::selection{background:var(--sel)}
 
 /* 버튼 — 최소 44px, 다크모드에서 흰 덩어리 금지(고스트 기본) */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -42,12 +48,11 @@ img{max-width:100%;display:block}
 .btn:active{transform:translateY(1px)}
 .btn:hover{background:var(--surface-3)}
 .btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--ink-2)}
-html[data-theme="dark"] .btn-ghost{border-color:#343941;color:#E3E6EA}
+html[data-theme="dark"] .btn-ghost{border-color:var(--line-strong);color:var(--ink)}
 .btn-ghost:hover{background:rgba(127,127,127,.10);color:var(--ink)}
-.btn-accent{background:var(--accent);border-color:transparent;color:#fff}
-html[data-theme="dark"] .btn-accent{color:#0B1220}
-.btn-accent:hover{filter:brightness(1.05);background:var(--accent)}
-.btn-soft{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+.btn-accent{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.btn-accent:hover{filter:brightness(1.04);background:var(--accent)}
+.btn-soft{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
 .btn-soft:hover{background:var(--accent-soft)}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn-sm{min-height:40px;padding:0 13px;font-size:14px;border-radius:10px}
@@ -58,14 +63,14 @@ html[data-theme="dark"] .btn-accent{color:#0B1220}
 .input{min-height:48px;width:100%;padding:0 14px;border-radius:12px;background:var(--surface);
   border:1px solid var(--line);color:var(--ink);font-size:16px;outline:none}
 .input::placeholder{color:var(--ink-3)}
-.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input:focus{border-color:var(--ink-3);box-shadow:0 0 0 3px var(--ring)}
 
 /* 필터 칩 */
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;
   border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:14.5px;font-weight:700;white-space:nowrap}
 .chip:hover{border-color:var(--line-strong);color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-html[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#0B1220}
+html[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .chip .n{font-variant-numeric:tabular-nums;opacity:.62;font-weight:700}
 
 /* 배지·메타 */
@@ -73,7 +78,7 @@ html[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--accent);bord
 .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-3);opacity:.7}
 .tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:7px;
   font-size:12px;font-weight:800;letter-spacing:.01em;background:var(--surface-3);color:var(--ink-2)}
-.tag-accent{background:var(--accent-soft);color:var(--accent-ink)}
+.tag-accent{background:var(--accent-soft);color:var(--accent-text)}
 .tag-warn{background:var(--warn-soft);color:var(--warn)}
 .tag-ok{background:var(--ok-soft);color:var(--ok)}
 .tag-line{background:transparent;border:1px solid var(--line);color:var(--ink-3)}
@@ -104,6 +109,7 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;border
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14.5px;font-weight:700;
   display:flex;align-items:center;gap:12px;z-index:60;transition:opacity .18s ease,transform .18s ease;box-shadow:var(--shadow)}
+html[data-theme="dark"] .toast{background:var(--surface-3);color:var(--ink);border:1px solid var(--line-strong)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:inherit;text-decoration:underline;font-weight:800;min-height:32px}
 
