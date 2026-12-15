@@ -89,7 +89,8 @@
   .tray .txt b{font-variant-numeric:tabular-nums}
   .tray .sp{flex:1}
   .tray .btn{min-height:44px;background:transparent;border-color:rgba(255,255,255,.28);color:inherit}
-  .tray .btn-accent{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+  .tray .btn-accent{background:var(--bg);color:var(--ink);border-color:transparent}
+  html[data-theme="dark"] .tray .btn-accent{background:var(--accent);color:var(--accent-ink)}
 
   .sheet-body .cmp{display:grid;grid-template-columns:150px 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
   .sheet-body .cmp > div{padding:11px 13px;border-bottom:1px solid var(--line);font-size:14.5px}
