@@ -2,24 +2,28 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>1440 검수 프레임</title>
+<title>검수 프레임 (1440 PC · 390 모바일)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   html,body{margin:0;padding:0;background:#fff}
-  iframe{display:block;width:1440px;height:900px;border:0;background:#fff}
+  iframe{display:block;border:0;background:#fff}
 </style>
 </head>
 <body>
-<!-- 검수용: 1440×900 고정 프레임에서 3안을 확인한다.
-     preview/frame.html?src=gemini.html&theme=dark&key=aihub-gemini-v1 -->
+<!-- 검수용: 고정 크기 프레임에서 화면을 확인한다.
+     PC 1440×900  preview/frame.html?src=index.html&theme=light&w=1440&h=900&key=aihub-muse-v1
+     모바일 390×844 preview/frame.html?src=index.html&theme=light&w=390&h=844&key=aihub-muse-v1 -->
 <script>
 (function(){
   var p = new URLSearchParams(location.search);
   var src = p.get('src') || 'index.html';
   var theme = p.get('theme') || 'light';
   var key = p.get('key') || '';
+  var W = parseInt(p.get('w'), 10) || 1440;
+  var H = parseInt(p.get('h'), 10) || 900;
   var f = document.createElement('iframe');
-  f.width = 1440; f.height = 900;
+  f.width = W; f.height = H;
+  f.style.width = W + 'px'; f.style.height = H + 'px';
   var base = location.origin + location.pathname.replace(/preview\/frame\.html$/, '');
   f.src = /^https?:|^\//.test(src) ? src : base + src + (src.indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now();
   f.title = 'preview';
@@ -37,7 +41,7 @@
         if (w.document.documentElement.getAttribute('data-theme') !== theme){ w.location.reload(); return; }
       }
     }catch(e){}
-    document.title = 'ready · 1440';
+    document.title = 'ready · ' + W + '×' + H;
   });
   document.body.appendChild(f);
 })();
