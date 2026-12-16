@@ -83,7 +83,9 @@ window.AIHUB = (function(){
     if (!window.DSync) return;
     sync = DSync.open(SYNC_APP);
     sync.on(function(key, value){ if (key === 'flags') applyRemoteFlags(value); });
-    sync.start();
+    sync.start().then(function(ok){
+      if (ok && sync.value('flags') === undefined) sync.put('flags', loadFlags());
+    });
   }
 
   /* ---- 테마 ---- */
