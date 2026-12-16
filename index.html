@@ -274,7 +274,7 @@
       : '<ul><li>날짜 ' + A.esc(it.date || '미표기') + '</li>'
         + (typeof it.likes === 'number' ? '<li>좋아요 ' + it.likes + ' · 답글 ' + (it.replies || 0) + ' (X 임베드 기준)</li>' : '')
         + '<li>분류 ' + A.esc(A.typeLabel(it.type)) + '</li></ul>';
-    document.getElementById('d-meta').innerHTML = '<span>' + A.esc(typeName(it)) + '</span><span class="dot"></span><span>' + A.esc(A.typeLabel(it.type)) + '</span>';
+    document.getElementById('d-meta').innerHTML = '<span>' + A.esc(A.typeLabel(it.type)) + '</span>';
     A.openDrawer(
       '<h3>' + A.esc(it.title) + '</h3>'
       + '<h4>내용</h4><p>' + A.esc(it.summary) + '</p>'
