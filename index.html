@@ -6,7 +6,7 @@
 <title>AI 활용법 &amp; GitHub 추천</title>
 <meta name="description" content="무엇에 쓸 건지부터 고르고, 담은 항목을 나란히 비교하는 AI 활용법·GitHub 추천 보드. 뮤즈 안.">
 <meta name="theme-color" content="#F5F6F7">
-<link rel="stylesheet" href="assets/base.css?v=20261216b">
+<link rel="stylesheet" href="assets/base.css?v=20261216c">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   /* 색 토큰은 assets/base.css 하나로 관리한다 — 딥 슬레이트/뉴트럴만 쓴다 */
@@ -32,9 +32,9 @@
   .area-btn span{font-size:12.5px;font-weight:700;opacity:.62}
 
   .sug{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .sug button{min-height:36px;padding:0 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);
-    font-size:13.5px;font-weight:700;border:1px solid var(--line)}
-  .sug button:hover{background:var(--surface-3)}
+  .sug button{min-height:36px;padding:0 12px;border-radius:999px;background:var(--surface);color:var(--ink-2);
+    font-size:13px;font-weight:600;border:1px solid var(--line)}
+  .sug button:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line-strong)}
 
   .listhead{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px}
   .listhead h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
@@ -43,33 +43,36 @@
   .listhead select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;padding:0 10px}
 
   .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;
     display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:border-color .16s,transform .12s,box-shadow .16s}
-  .card:hover{border-color:var(--line-strong);box-shadow:var(--shadow)}
-  .card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-  .card.picked{border-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--surface) 62%)}
-  .card .kind{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink-3);letter-spacing:.02em}
+  .card:hover{border-color:var(--line-strong)}
+  .card:focus-visible{outline:2px solid var(--line-strong);outline-offset:3px}
+  .card.picked{border-color:var(--line-strong);background:linear-gradient(180deg,var(--pick-soft),transparent 55%)}
+  .card .kind{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.01em}
   .card .kind .sp{flex:1}
-  .card .kind .star{color:var(--accent-text);font-variant-numeric:tabular-nums;font-size:13.5px}
-  .card .kind .metric{color:var(--accent-text);font-variant-numeric:tabular-nums;font-size:13.5px;letter-spacing:0}
-  .card .kind .metric i{font-style:normal;opacity:.85}
-  .card .kind .metric.muted{color:var(--ink-3);font-weight:700}
-  .thumb{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--accent-soft);display:grid;place-items:center}
-  .thumb.noimg{aspect-ratio:auto;height:64px;border-radius:12px}
+  .card .kind .star{color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:13px}
+  .card .kind .metric{color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;letter-spacing:0}
+  .card .kind .metric i{font-style:normal;opacity:.7}
+  .card .kind .metric.muted{color:var(--ink-3);font-weight:400}
+  .thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--surface-2);display:grid;place-items:center}
+  .thumb.noimg{aspect-ratio:auto;height:48px;border-radius:10px}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .thumb-fallback{display:none;font-size:26px;font-weight:900;color:var(--ink-3);letter-spacing:-.03em}
-  .thumb.noimg .thumb-fallback{font-size:18px;letter-spacing:0}
+  .thumb-fallback{display:none;font-size:24px;font-weight:800;color:var(--ink-3);letter-spacing:-.02em;opacity:.5}
+  .thumb.noimg .thumb-fallback{font-size:15px;letter-spacing:0;opacity:.55}
   .thumb.noimg .thumb-fallback{display:block}
   .more-row{margin:26px 0 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
   .more-row .refresh{min-height:52px;padding:0 22px;font-weight:800}
   .more-note{margin:0;font-size:13.5px;color:var(--ink-3);text-align:center}
-  .card h3{font-size:19px;line-height:1.36;font-weight:800;letter-spacing:-.02em;
+  .card h3{font-size:18.5px;line-height:1.4;font-weight:700;letter-spacing:-.015em;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .card .summary{font-size:15.5px;line-height:1.6;color:var(--ink-2);
+  .card .summary{font-size:15px;line-height:1.62;color:var(--ink-2);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .card .apply{border-left:0;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
-  .card .apply b{display:block;font-size:11.5px;font-weight:900;letter-spacing:.03em;color:var(--accent-text);margin-bottom:2px}
-  .card .tags{display:flex;gap:6px;flex-wrap:wrap}
+  /* 적용 박스 대신 구분선 + 작은 라벨 — 이중 박스 제거 */
+  .card .apply{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:11px 0 0;
+    font-size:14px;line-height:1.6;color:var(--ink-2)}
+  .card .apply b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--ink-3);margin-bottom:3px}
+  .card .tags{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)}
+  .card .tags .tag{background:none;border:0;padding:0;height:auto;font-size:12.5px;font-weight:600;color:var(--ink-3)}
   .card .acts{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px}
   .card .acts .btn{flex:1;min-height:46px}
   .card .acts .skip{min-height:44px;padding:0 10px;font-size:14px;color:var(--ink-3);font-weight:700}
@@ -79,25 +82,28 @@
   .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 
   .tray{position:fixed;left:50%;transform:translate(-50%,140%);bottom:22px;z-index:35;
-    display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);
-    padding:10px 12px 10px 20px;border-radius:18px;box-shadow:var(--shadow);transition:transform .26s cubic-bezier(.22,.7,.25,1);
-    min-width:min(560px,92vw)}
-  html[data-theme="dark"] .tray{background:var(--surface-3);color:var(--ink);border:1px solid var(--line-strong)}
-  html[data-theme="dark"] .tray .btn{border-color:rgba(226,232,240,.24)}
+    display:flex;align-items:center;gap:14px;background:var(--surface);color:var(--ink);
+    padding:10px 12px 10px 20px;border-radius:16px;border:1px solid var(--line-strong);box-shadow:var(--shadow);
+    transition:transform .26s cubic-bezier(.22,.7,.25,1);min-width:min(560px,92vw)}
+  html[data-theme="dark"] .tray{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong)}
   .tray.show{transform:translate(-50%,0)}
-  .tray .txt{font-size:14.5px;font-weight:700}
-  .tray .txt b{font-variant-numeric:tabular-nums}
+  .tray .txt{font-size:14.5px;font-weight:700;color:var(--ink-2)}
+  .tray .txt b{font-variant-numeric:tabular-nums;color:var(--ink)}
   .tray .sp{flex:1}
-  .tray .btn{min-height:44px;background:transparent;border-color:rgba(255,255,255,.28);color:inherit}
-  .tray .btn-accent{background:var(--bg);color:var(--ink);border-color:transparent}
-  html[data-theme="dark"] .tray .btn-accent{background:var(--accent);color:var(--accent-ink)}
+  .tray .btn{min-height:44px}
+  .tray .btn:not(.btn-accent){background:transparent;border-color:transparent;color:var(--ink-2)}
+  .tray .btn:not(.btn-accent):hover{background:var(--surface-2);color:var(--ink)}
+  .tray .btn-accent{background:var(--pick-bg);border-color:var(--pick-line);color:var(--pick-ink)}
+  .tray .btn-accent:hover{background:var(--pick-hover)}
+  html[data-theme="dark"] .tray .btn-accent{background:var(--pick-bg);border-color:var(--pick-line);color:var(--pick-ink)}
+  html[data-theme="dark"] .tray .btn{border-color:var(--line-strong)}
 
   .sheet-body .cmp{display:grid;grid-template-columns:150px 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
   .sheet-body .cmp > div{padding:11px 13px;border-bottom:1px solid var(--line);font-size:14.5px}
   .sheet-body .cmp .k{background:var(--surface-2);font-weight:800;color:var(--ink-2);font-size:13px}
   .sheet-body .cmp .v{color:var(--ink-2)}
   .sheet-body h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
-  .sheet-body h4{margin-top:22px;font-size:12.5px;font-weight:900;letter-spacing:.05em;color:var(--ink-3)}
+  .sheet-body h4{margin-top:22px;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--ink-3)}
   .sheet-body p{font-size:15.5px;line-height:1.65;color:var(--ink-2);margin-top:6px}
   .sheet-body ul{margin:8px 0 0;padding-left:18px;color:var(--ink-2);font-size:15px;line-height:1.7}
   a.src-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;margin-top:14px;
@@ -235,14 +241,14 @@
     var picked = A.isPicked(it.id);
     return '<article class="card' + (picked ? ' picked' : '') + '" data-id="' + it.id + '" tabindex="0" aria-label="' + A.esc(it.title) + '">'
       + thumb(it)
-      + '<div class="kind"><span>' + A.esc(typeName(it)) + '</span><span class="sp"></span>' + metrics(it) + '</div>'
+      + '<div class="kind"><span class="sp"></span>' + metrics(it) + '</div>'
       + '<h3>' + A.esc(it.title) + '</h3>'
       + '<p class="summary">' + A.esc(it.summary) + '</p>'
-      + '<div class="apply"><b>한성 님 적용</b>' + A.esc(it.apply) + '</div>'
+      + '<div class="apply"><b>활용 방법</b>' + A.esc(it.apply) + '</div>'
       + '<div class="tags">' + it.area.map(function(a){ return '<span class="tag tag-line">' + A.esc(a) + '</span>'; }).join('') + '</div>'
       + '<div class="acts">'
       +   '<button class="btn btn-ghost skip" data-skip="' + it.id + '" aria-label="건너뛰기">건너뛰기</button>'
-      +   '<button class="btn ' + (picked ? 'btn-soft' : 'btn-accent') + '" data-pick="' + it.id + '">' + (picked ? '담음 ✓' : '담기') + '</button>'
+      +   '<button class="btn ' + (picked ? 'btn-picked' : 'btn-pick') + '" data-pick="' + it.id + '">' + (picked ? '담음 ✓' : '담기') + '</button>'
       + '</div></article>';
   }
 
@@ -272,12 +278,12 @@
     A.openDrawer(
       '<h3>' + A.esc(it.title) + '</h3>'
       + '<h4>내용</h4><p>' + A.esc(it.summary) + '</p>'
-      + '<h4>한성 님 적용 포인트</h4><p>' + A.esc(it.apply) + '</p>'
+      + '<h4>활용 방법</h4><p>' + A.esc(it.apply) + '</p>'
       + '<h4>확인된 정보</h4>' + stats
       + '<h4>적용 분야</h4><p>' + it.area.map(A.esc).join(' · ') + '</p>'
       + '<a class="src-link" href="' + A.esc(it.url) + '" target="_blank" rel="noopener">원문 바로가기 ↗</a>'
       + '<div class="d-actions"><button class="btn btn-ghost" data-d-skip="' + it.id + '">건너뛰기</button>'
-      + '<button class="btn ' + (picked ? 'btn-soft' : 'btn-accent') + '" data-d-pick="' + it.id + '">' + (picked ? '담음 ✓' : '담기') + '</button></div>'
+      + '<button class="btn ' + (picked ? 'btn-picked' : 'btn-pick') + '" data-d-pick="' + it.id + '">' + (picked ? '담음 ✓' : '담기') + '</button></div>'
     );
     var p = document.querySelector('[data-d-pick]'), sk = document.querySelector('[data-d-skip]');
     if (p) p.addEventListener('click', function(){ A.pick(it.id); A.closeDrawer(); });
@@ -287,7 +293,7 @@
   document.getElementById('refreshBtn').addEventListener('click', function(){
     var text = "[AI 활용법 · GitHub 추천 새로 수집] ai-playbook-hub 목록을 오늘 기준으로 다시 모아 반영해 줘.\n"
       + "대상: X·스레드·블로그의 AI 활용 팁, GitHub 인기 저장소(별 수·최근 푸시·라이선스 실제 조회).\n"
-      + "형식: data/items.js에 기존 항목은 유지하고 새 항목만 추가. 각 항목에 제목·요약·한성 님 적용 포인트·적용 분야·원문 URL·확인 날짜를 담고, SNS는 좋아요·답글 수를 함께 기록해 줘.";
+      + "형식: data/items.js에 기존 항목은 유지하고 새 항목만 추가. 각 항목에 제목·요약·활용 방법·적용 분야·원문 URL·확인 날짜를 담고, SNS는 좋아요·답글 수를 함께 기록해 줘.";
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function(){ A.toast('요청 문구를 복사했습니다. 피클 채팅에 붙여넣으세요.'); })
         .catch(function(){ A.toast('복사하지 못했습니다. 다시 눌러 주세요.'); });
@@ -322,7 +328,7 @@
       ['라이선스', function(it){ return it.type === 'github' ? A.esc(it.license || '미확인') : '해당 없음'; }],
       ['최근 날짜', function(it){ return A.esc(it.date || '미표기'); }],
       ['적용 분야', function(it){ return it.area.map(A.esc).join(' · '); }],
-      ['판단', function(it){ return A.esc(it.apply); }]
+      ['활용 방법', function(it){ return A.esc(it.apply); }]
     ];
     var body = rows.map(function(r){
       return '<tr><td class="k">' + r[0] + '</td>' + picked.map(function(it){ return '<td class="v">' + r[1](it) + '</td>'; }).join('') + '</tr>';

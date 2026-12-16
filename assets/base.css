@@ -3,9 +3,12 @@
   /* 무채색·저채도 — 장문 읽기용. 채움은 딥 슬레이트, 글자는 슬레이트, 바탕은 뉴트럴 그레이 */
   --bg:#F5F6F7; --surface:#FFFFFF; --surface-2:#F7F8FA; --surface-3:#EFF1F3;
   --ink:#18181B; --ink-2:#464B52; --ink-3:#6B7280;
-  --line:#E4E5E8; --line-strong:#D2D5DA;
+  --line:#E9EAED; --line-strong:#D8DBE0;
   --accent:#1E293B; --accent-ink:#FFFFFF; --accent-text:#334155; --accent-soft:#F1F5F9;
-  --active:#1E293B; --active-ink:#FFFFFF; --active-line:#1E293B;
+  --active:#ECEEF1; --active-ink:#18181B; --active-line:#D8DBE0;
+  /* 선택·주요 버튼 — 진한 채움 대신 옅은 슬레이트 톤으로 차이만 준다 */
+  --pick-bg:#E9ECF0; --pick-line:#D3D8DE; --pick-ink:#22262B; --pick-hover:#E1E5EA;
+  --pick-soft:rgba(30,41,59,.035);
   --ring:rgba(30,41,59,.15); --sel:rgba(30,41,59,.13);
   --warn:#8A4B2F; --warn-soft:rgba(138,75,47,.09);
   --ok:#3C6350; --ok-soft:rgba(60,99,80,.09);
@@ -18,9 +21,11 @@ html[data-theme="dark"]{
   /* 어두운 바탕에서 눈이 시리지 않게 — 강조는 오프화이트/소프트 그레이 */
   --bg:#0E1013; --surface:#16181B; --surface-2:#1B1E22; --surface-3:#24272C;
   --ink:#E2E8F0; --ink-2:#A9B2BD; --ink-3:#838C97;
-  --line:#2A2D32; --line-strong:#3A3E45;
+  --line:#24272B; --line-strong:#33373C;
   --accent:#CBD5E1; --accent-ink:#111418; --accent-text:#94A3B8; --accent-soft:#22262B;
-  --active:#30353D; --active-ink:#E9EDF3; --active-line:#4A5159;
+  --active:#23272C; --active-ink:#E9EDF3; --active-line:#3A3F46;
+  --pick-bg:#262B31; --pick-line:#3A4047; --pick-ink:#E2E8F0; --pick-hover:#2D333A;
+  --pick-soft:rgba(226,232,240,.045);
   --ring:rgba(226,232,240,.18); --sel:rgba(226,232,240,.22);
   --warn:#D6A48B; --warn-soft:rgba(214,164,139,.12);
   --ok:#9FC5B2; --ok-soft:rgba(159,197,178,.12);
@@ -54,6 +59,12 @@ html[data-theme="dark"] .btn-ghost{border-color:var(--line-strong);color:var(--i
 .btn-accent:hover{filter:brightness(1.04);background:var(--accent)}
 .btn-soft{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
 .btn-soft:hover{background:var(--accent-soft)}
+/* 담기 — 은은한 슬레이트 채움. 진한 블랙 대신 테두리로 존재감을 준다 */
+.btn-pick{background:var(--pick-bg);border-color:var(--pick-line);color:var(--pick-ink)}
+.btn-pick:hover{background:var(--pick-hover);border-color:var(--line-strong)}
+/* 담은 뒤 — 채움 없이 테두리와 체크만 */
+.btn-picked{background:transparent;border-color:var(--line-strong);color:var(--ink-2)}
+.btn-picked:hover{background:var(--surface-3);color:var(--ink)}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn-sm{min-height:40px;padding:0 13px;font-size:14px;border-radius:10px}
 .icon-btn{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;display:inline-grid;place-items:center}
@@ -69,8 +80,8 @@ html[data-theme="dark"] .btn-ghost{border-color:var(--line-strong);color:var(--i
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;
   border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:14.5px;font-weight:700;white-space:nowrap}
 .chip:hover{border-color:var(--line-strong);color:var(--ink)}
-.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-html[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip[aria-pressed="true"]{background:var(--active);border-color:var(--active-line);color:var(--active-ink)}
+html[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--active);border-color:var(--active-line);color:var(--active-ink)}
 .chip .n{font-variant-numeric:tabular-nums;opacity:.62;font-weight:700}
 
 /* 배지·메타 */
