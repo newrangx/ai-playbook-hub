@@ -3,7 +3,7 @@
   /* 무채색·저채도 — 장문 읽기용. 채움은 딥 슬레이트, 글자는 슬레이트, 바탕은 뉴트럴 그레이 */
   --bg:#F5F6F7; --surface:#FFFFFF; --surface-2:#F7F8FA; --surface-3:#EFF1F3;
   --ink:#18181B; --ink-2:#464B52; --ink-3:#6B7280;
-  --line:#E9EAED; --line-strong:#D8DBE0;
+  --line:#E6E8EB; --line-strong:#D6D9DE;
   --accent:#1E293B; --accent-ink:#FFFFFF; --accent-text:#334155; --accent-soft:#F1F5F9;
   --active:#ECEEF1; --active-ink:#18181B; --active-line:#D8DBE0;
   /* 선택·주요 버튼 — 진한 채움 대신 옅은 슬레이트 톤으로 차이만 준다 */
