@@ -18,6 +18,74 @@ window.AIHUB = (function(){
   function emit(){ listeners.forEach(function(f){ try{ f(state); }catch(e){} }); }
   function subscribe(fn){ listeners.push(fn); return function(){ listeners = listeners.filter(function(f){ return f !== fn; }); }; }
 
+  /* ---- 폰·PC 동기화 (담기·건너뛰기) ----
+     항목마다 마지막 조작 시각을 남겨 두 기기 기록을 합친다. 한쪽에서 해제한 것은
+     그쪽이 더 최근이므로 되살아나지 않고, 서버가 비어 있던 기존 기록도 올라간다. */
+  var SYNC_APP = 'playbook';
+  var FLAGS_KEY = 'aihub-flags-v1';
+  var sync = null;
+  var flagsReady = false;
+
+  function loadFlags(){
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem(FLAGS_KEY) || 'null'); } catch(e){ v = null; }
+    return v && typeof v === 'object' ? v : {};
+  }
+  function saveFlags(f){ try { localStorage.setItem(FLAGS_KEY, JSON.stringify(f)); } catch(e){} }
+
+  function flagsFromState(now){
+    var flags = loadFlags();
+    var out = {};
+    [['picked', state.picked], ['skipped', state.skipped]].forEach(function(pair){
+      var kind = pair[0], arr = pair[1] || [];
+      var cur = flags[kind] || {};
+      var next = {};
+      arr.forEach(function(id){
+        var prev = cur[String(id)];
+        next[String(id)] = { v: 1, t: prev && prev.t ? prev.t : (now || 0) };
+      });
+      Object.keys(cur).forEach(function(id){
+        if (next[id]) return;
+        next[id] = cur[id] && cur[id].v ? { v: 0, t: now || Date.now() } : cur[id];
+      });
+      out[kind] = next;
+    });
+    saveFlags(out);
+    return out;
+  }
+
+  function pushFlags(now){
+    if (!sync || !flagsReady) return;
+    sync.put('flags', flagsFromState(now || Date.now()));
+  }
+
+  function applyRemoteFlags(remote){
+    if (!remote || typeof remote !== 'object') return;
+    var local = loadFlags();
+    var merged = {
+      picked: DSync.mergeFlags(local.picked, remote.picked),
+      skipped: DSync.mergeFlags(local.skipped, remote.skipped)
+    };
+    saveFlags(merged);
+    var nextPicked = DSync.listFlags(merged.picked);
+    var nextSkipped = DSync.listFlags(merged.skipped);
+    var changed = JSON.stringify(nextPicked) !== JSON.stringify(state.picked)
+      || JSON.stringify(nextSkipped) !== JSON.stringify(state.skipped);
+    state.picked = nextPicked;
+    state.skipped = nextSkipped;
+    if (changed && flagsReady) { save(); emit(); }
+    if (sync && !DSync.sameJSON(merged, remote)) sync.put('flags', merged);
+  }
+
+  function initSync(){
+    flagsFromState(0);
+    flagsReady = true;
+    if (!window.DSync) return;
+    sync = DSync.open(SYNC_APP);
+    sync.on(function(key, value){ if (key === 'flags') applyRemoteFlags(value); });
+    sync.start();
+  }
+
   /* ---- 테마 ---- */
   function applyTheme(t){
     document.documentElement.setAttribute('data-theme', t);
@@ -65,19 +133,19 @@ window.AIHUB = (function(){
   function togglePick(id){
     var i = state.picked.indexOf(id);
     if (i > -1) state.picked.splice(i,1); else state.picked.push(id);
-    save(); emit(); return isPicked(id);
+    save(); pushFlags(); emit(); return isPicked(id);
   }
   function skip(id){
     if (state.skipped.indexOf(id) < 0) state.skipped.push(id);
     var p = state.picked.indexOf(id); if (p > -1) state.picked.splice(p,1);
-    save(); emit();
+    save(); pushFlags(); emit();
   }
   function unskip(id){
     state.skipped = state.skipped.filter(function(x){ return x !== id; });
-    save(); emit();
+    save(); pushFlags(); emit();
   }
   function reset(){
-    state.picked = []; state.skipped = []; save(); emit();
+    state.picked = []; state.skipped = []; save(); pushFlags(); emit();
   }
   function byId(id){ return ITEMS.filter(function(it){ return it.id === id; })[0]; }
 
@@ -167,7 +235,7 @@ window.AIHUB = (function(){
     subscribe: subscribe, set: set, state: rawState, visible: visible, matches: matches,
     pick: togglePick, isPicked: isPicked, skip: skip, unskip: unskip, reset: reset, byId: byId,
     toast: toast, openDrawer: openDrawer, closeDrawer: closeDrawer, initDrawer: initDrawer,
-    fmtStars: fmtStars, typeLabel: typeLabel, esc: esc, counts: counts,
+    fmtStars: fmtStars, typeLabel: typeLabel, esc: esc, counts: counts, initSync: initSync,
     AREAS: AREAS, ITEMS: ITEMS, TYPES: TYPES
   };
 })();

@@ -189,7 +189,8 @@
 
 <script src="data/items.js?v=20261215a"></script>
 <script>window.PAGE_KEY = 'muse';</script>
-<script src="assets/core.js?v=20261215a"></script>
+<script src="https://newrangx.github.io/dsync.js?v=1"></script>
+<script src="assets/core.js?v=20261216a"></script>
 <script>
 (function(){
   var A = window.AIHUB;
@@ -339,6 +340,7 @@
   });
 
   A.subscribe(render); render();
+  A.initSync();   /* 폰·PC 담기·건너뛰기 동기화 */
 })();
 </script>
 </body>
