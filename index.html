@@ -272,8 +272,7 @@
     var stats = it.type === 'github'
       ? '<ul><li>별 수 ★ ' + A.fmtStars(it.stars) + '</li><li>라이선스 ' + A.esc(it.license || '미확인') + '</li><li>최근 푸시 ' + A.esc(it.date || '-') + '</li></ul>'
       : '<ul><li>날짜 ' + A.esc(it.date || '미표기') + '</li>'
-        + (typeof it.likes === 'number' ? '<li>좋아요 ' + it.likes + ' · 답글 ' + (it.replies || 0) + ' (X 임베드 기준)</li>' : '')
-        + '<li>분류 ' + A.esc(A.typeLabel(it.type)) + '</li></ul>';
+        + (typeof it.likes === 'number' ? '<li>좋아요 ' + it.likes + ' · 답글 ' + (it.replies || 0) + ' (X 임베드 기준)</li>' : '') + '</ul>';
     document.getElementById('d-meta').innerHTML = '<span>' + A.esc(A.typeLabel(it.type)) + '</span>';
     A.openDrawer(
       '<h3>' + A.esc(it.title) + '</h3>'
